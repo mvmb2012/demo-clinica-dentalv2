@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo · Asistente WhatsApp · Clínica Dental Sonrisa Integral</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1a7c4a;
+    --green-light: #e8f5ee;
+    --green-dark: #0f5c35;
+    --bubble-out: #dcf8c6;
+    --bubble-in: #ffffff;
+    --wa-bg: #e5ddd5;
+    --bg: #f7f7f5;
+    --text: #1a1a1a;
+    --muted: #666;
+    --border: rgba(0,0,0,0.1);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    color: var(--text);
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+  }
+
+  .scene {
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+    width: 100%;
+    max-width: 860px;
+  }
+
+  .phone-container {
+    flex-shrink: 0;
+    width: 340px;
+  }
+
+  .phone {
+    background: #fff;
+    border-radius: 40px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.08);
+    overflow: hidden;
+    border: 8px solid #1a1a1a;
+    position: relative;
+  }
+
+  .phone::before {
+    content: '';
+    display: block;
+    width: 100px;
+    height: 6px;
+    background: #1a1a1a;
+    border-radius: 3px;
+    margin: 10px auto 0;
+  }
+
+  .wa-header {
+    background: var(--green);
+    padding: 10px 14px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .wa-back {
+    color: rgba(255,255,255,0.8);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+    margin-right: -4px;
+  }
+
+  .wa-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 12px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .wa-info { flex: 1; }
+  .wa-name { color: #fff; font-size: 14px; font-weight: 500; }
+  .wa-status { color: rgba(255,255,255,0.75); font-size: 11px; }
+
+  .wa-icons { display: flex; gap: 16px; }
+  .wa-icons span { color: rgba(255,255,255,0.8); font-size: 18px; cursor: pointer; }
+
+  .wa-body {
+    background: var(--wa-bg);
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    height: 420px;
+    overflow-y: auto;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    scroll-behavior: smooth;
+  }
+
+  .date-divider {
+    text-align: center;
+    margin: 8px 0;
+  }
+
+  .date-divider span {
+    background: rgba(255,255,255,0.7);
+    color: #555;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+
+  .msg {
+    max-width: 80%;
+    padding: 7px 10px 4px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    position: relative;
+    word-break: break-word;
+  }
+
+  .msg-time {
+    font-size: 10px;
+    color: rgba(0,0,0,0.4);
+    text-align: right;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+  }
+
+  .msg.user {
+    background: var(--bubble-out);
+    align-self: flex-end;
+    border-bottom-right-radius: 2px;
+  }
+
+  .msg.user .msg-time::after {
+    content: '✓✓';
+    color: #53bdeb;
+    font-size: 11px;
+  }
+
+  .msg.bot {
+    background: var(--bubble-in);
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  .typing {
+    background: #fff;
+    border-radius: 8px;
+    border-bottom-left-radius: 2px;
+    padding: 10px 14px;
+    align-self: flex-start;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  .typing span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #bbb;
+    animation: dot 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dot {
+    0%, 60%, 100% { transform: translateY(0); background: #bbb; }
+    30% { transform: translateY(-5px); background: #888; }
+  }
+
+  .wa-footer {
+    background: #f0f0f0;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid rgba(0,0,0,0.08);
+  }
+
+  .wa-input {
+    flex: 1;
+    background: #fff;
+    border: none;
+    border-radius: 22px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    color: var(--text);
+  }
+
+  .wa-send {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--green);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+
+  .wa-send:hover { background: var(--green-dark); }
+
+  .wa-send svg { width: 18px; height: 18px; fill: #fff; }
+
+  .phone-bottom { height: 10px; }
+
+  .suggestions-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+    background: #f8f8f8;
+    border-top: 1px solid rgba(0,0,0,0.06);
+  }
+
+  .chip {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 16px;
+    padding: 4px 12px;
+    font-size: 11.5px;
+    cursor: pointer;
+    color: var(--green-dark);
+    font-weight: 500;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .chip:hover { background: var(--green-light); border-color: var(--green); }
+
+  .info-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .info-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.25rem;
+    border: 1px solid rgba(0,0,0,0.07);
+  }
+
+  .info-card h3 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .flow-step:last-child { margin-bottom: 0; }
+
+  .step-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-text { font-size: 13px; line-height: 1.5; color: var(--text); }
+  .step-text strong { font-weight: 500; }
+  .step-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  .tech-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .tech-pill {
+    background: var(--bg);
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .reset-btn {
+    width: 100%;
+    background: var(--green-light);
+    color: var(--green-dark);
+    border: 1px solid rgba(26,124,74,0.2);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .reset-btn:hover { background: #d0eedc; }
+
+  @media (max-width: 700px) {
+    .scene { flex-direction: column; align-items: center; }
+    .info-panel { width: 100%; max-width: 340px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="badge">Demo en vivo</div>
+  <h1>Asistente WhatsApp · Clínica Dental</h1>
+  <p class="subtitle">Escribe como si fueras un paciente y comprueba cómo responde el sistema</p>
+</div>
+
+<div class="scene">
+
+  <div class="phone-container">
+    <div class="phone">
+      <div class="wa-header">
+        <div class="wa-back">‹</div>
+        <div class="wa-avatar">CI</div>
+        <div class="wa-info">
+          <div class="wa-name">Clínica Dental Sonrisa</div>
+          <div class="wa-status">en línea</div>
+        </div>
+        <div class="wa-icons">
+          <span>📞</span>
+          <span>⋮</span>
+        </div>
+      </div>
+
+      <div class="suggestions-wrap" id="suggestions">
+        <span class="chip" onclick="useChip(this)">¿Qué servicios tenéis?</span>
+        <span class="chip" onclick="useChip(this)">¿Cuánto cuesta una limpieza?</span>
+        <span class="chip" onclick="useChip(this)">Quiero pedir cita</span>
+        <span class="chip" onclick="useChip(this)">¿Aceptáis Adeslas?</span>
+        <span class="chip" onclick="useChip(this)">¿Cuál es vuestro horario?</span>
+      </div>
+
+      <div class="wa-body" id="chat">
+        <div class="date-divider"><span>Hoy</span></div>
+      </div>
+
+      <div class="wa-footer">
+        <input class="wa-input" id="inp" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter') send()" autocomplete="off" />
+        <button class="wa-send" onclick="send()">
+          <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+        </button>
+      </div>
+      <div class="phone-bottom"></div>
+    </div>
+  </div>
+
+  <div class="info-panel">
+    <div class="info-card">
+      <h3>Cómo funciona</h3>
+      <div class="flow-step">
+        <div class="step-dot">1</div>
+        <div>
+          <div class="step-text"><strong>Paciente escribe</strong> por WhatsApp</div>
+          <div class="step-sub">YCloud recibe el mensaje y lo envía a n8n</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-dot">2</div>
+        <div>
+          <div class="step-text"><strong>Claude IA</strong> analiza y responde</div>
+          <div class="step-sub">Información, precios, horarios y citas</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-dot">3</div>
+        <div>
+          <div class="step-text"><strong>Google Calendar</strong> verifica huecos</div>
+          <div class="step-sub">Consulta disponibilidad en tiempo real</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-dot">4</div>
+        <div>
+          <div class="step-text"><strong>Cita agendada</strong> automáticamente</div>
+          <div class="step-sub">El evento aparece en el calendario de la clínica</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Tecnología</h3>
+      <div class="tech-pills">
+        <span class="tech-pill">n8n</span>
+        <span class="tech-pill">Claude Sonnet</span>
+        <span class="tech-pill">Google Calendar</span>
+        <span class="tech-pill">YCloud</span>
+        <span class="tech-pill">WhatsApp Business</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Prueba estos escenarios</h3>
+      <div style="font-size: 13px; color: var(--muted); line-height: 1.8;">
+        💬 Pregunta por precios de implantes<br>
+        📅 Pide cita para el viernes a las 10<br>
+        🦷 Consulta sobre ortodoncia Invisalign<br>
+        🏥 Pregunta si aceptáis tu seguro
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetChat()">↺ Reiniciar conversación</button>
+  </div>
+
+</div>
+
+<script>
+const now = () => { const d = new Date(); return d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes(); };
+
+const FLOWS = [
+  { match: ['servicio','que teneis','qué tenéis','ofreceis','ofrecéis','tratamiento','que haceis','que hacéis'], reply: `Hola! Soy MIM, asistente de la Clínica Dental Sonrisa Integral 👋 Ofrecemos: limpieza dental desde 45€, blanqueamiento desde 160€, ortodoncia desde 2200€ (Invisalign desde 3500€), implantes desde 1250€, endodoncia desde 120€ y extracciones desde 80€. La primera valoración es completamente GRATIS. ¿Te interesa algún tratamiento?` },
+  { match: ['limpieza','limpiar dientes'], reply: `La limpieza básica cuesta 45€ y dura unos 45 minutos. Si necesitas una limpieza más profunda, tenemos la opción por 75€. ¿Te gustaría pedir cita?` },
+  { match: ['blanqueamiento','blanquear'], reply: `Tenemos blanqueamiento en clínica por 220€ (resultados en 60 min) o kit para casa por 160€. Ambas opciones con seguimiento de la Dra. Elena Vargas. ¿Te interesa alguno?` },
+  { match: ['invisalign','ortodoncia','brackets','aparato'], reply: `Para ortodoncia tenemos brackets metálicos desde 2200€, estéticos desde 2900€ e Invisalign desde 3500€. Todo incluye estudio, escaneado y seguimiento con la Dra. Laura Méndez (L/X/V 10-18h). Primera valoración GRATIS. ¿Quieres que te agende una consulta?` },
+  { match: ['implante','implantar','falta una muela'], reply: `El implante unitario cuesta 1250€ y con corona 1650€. Lo realiza el Dr. Carlos Romero, nuestro especialista en implantología (M/J/S 9-17h). La primera valoración es gratuita. ¿Te gustaría pedir cita?` },
+  { match: ['endodoncia','nervio','muela','muela del juicio'], reply: `La endodoncia cuesta 120€ en incisivos, 180€ en premolares y 250€ en molares. La extracción de muela del juicio tiene un coste de 180€. ¿Tienes alguna urgencia o quieres pedir cita?` },
+  { match: ['seguro','adeslas','sanitas','mapfre','asisa','dkv','seguro dental'], reply: `Sí, trabajamos con los principales seguros dentales: Adeslas, Sanitas Dental, Mapfre Dental, Asisa Dental y DKV. Tráete tu tarjeta el día de la visita. ¿Necesitas algo más?` },
+  { match: ['horario','cuando abrís','abris','cerrado','cuando estais'], reply: `Estamos abiertos de lunes a viernes de 9:00 a 20:00h y los sábados de 10:00 a 14:00h. Los domingos cerramos. ¿Quieres pedir cita?` },
+  { match: ['donde','direccion','dirección','ubicacion','ubicación','como llego'], reply: `Estamos en Calle Alcalá 245, Madrid. Puedes llamarnos al +34 722 110 383 o escribirnos al email mvmb.ia2012@gmail.com. ¿Necesitas algo más?` },
+  { match: ['precio','cuanto','coste','cuesta','cuánto','tarifas'], reply: `Nuestros precios principales: limpieza 45€, empaste desde 80€, extracción 80€, endodoncia desde 120€, implante desde 1250€, ortodoncia desde 2200€. La primera valoración es GRATIS. ¿Te interesa algún tratamiento en concreto?` },
+  { match: ['urgencia','urgente','dolor','me duele','duele'], reply: `Entiendo, las urgencias las atendemos el mismo día. Por favor llama ahora al +34 722 110 383 para que te atendamos lo antes posible. La consulta de urgencia tiene un coste de 50€ que se descuenta del tratamiento. ¿Puedes llamar ahora?` },
+  { match: ['cita','reservar','agendar','pedir','quiero cita','necesito cita'], reply: `Claro, te ayudo con la cita. ¿Para qué tratamiento la necesitas?`, next: 'ask_service' },
+  { match: ['hola','buenos dias','buenas tardes','buenas noches','buenas','hey','hi','ola'], reply: `Hola! 😊 ¿En qué puedo ayudarte hoy? Puedes preguntarme sobre nuestros servicios, precios, horarios o pedir una cita.` },
+  { match: ['gracias','muchas gracias','genial','excelente','muy bien','perfecto','ok genial'], reply: `De nada! Recuerda que estamos en Calle Alcalá 245, Madrid. Si tienes cualquier duda antes de tu cita, escríbenos. ¡Hasta pronto! 😊` },
+];
+
+let state = { step: null, service: null, date: null, name: null };
+
+function getReply(text) {
+  const t = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+  if (state.step === 'awaiting_name') {
+    state.name = text;
+    state.step = 'awaiting_confirm';
+    return `Perfecto ${state.name}! He consultado el calendario y el hueco del ${state.date} está disponible para ${state.service}. ¿Confirmas la cita?`;
+  }
+
+  if (state.step === 'awaiting_confirm') {
+    if (['si','sí','confirmo','vale','ok','perfecto','claro'].some(w => t.includes(w))) {
+      state.step = null;
+      const s = state.service; const d = state.date; const n = state.name;
+      state = { step: null, service: null, date: null, name: null };
+      return `✅ ¡Cita confirmada, ${n}! Te esperamos el ${d} para tu ${s}. Clínica Dental Sonrisa Integral · Calle Alcalá 245, Madrid. Si necesitas cancelar, avísanos con 24h de antelación. ¡Hasta pronto!`;
+    }
+    return `Entendido, ¿qué otro día u hora te viene mejor?`;
+  }
+
+  if (state.step === 'ask_date') {
+    state.date = text;
+    state.step = 'awaiting_name';
+    return `Consultando disponibilidad... ✓ Ese horario está libre. ¿Me dices tu nombre completo para confirmar?`;
+  }
+
+  if (state.step === 'ask_service') {
+    const svc = t.includes('limpieza') ? 'limpieza dental' : t.includes('implante') ? 'implante dental' : t.includes('blanquea') ? 'blanqueamiento' : t.includes('ortodoncia') || t.includes('invisalign') ? 'consulta de ortodoncia' : t.includes('endodoncia') ? 'endodoncia' : t.includes('extrac') ? 'extracción' : t.includes('valoracion') || t.includes('valoración') || t.includes('revision') ? 'valoración inicial gratuita' : text;
+    state.service = svc;
+    state.step = 'ask_date';
+    return `Perfecto, ${svc}. ¿Qué día y hora te viene bien?`;
+  }
+
+  for (const f of FLOWS) {
+    if (f.match.some(m => t.includes(m))) {
+      if (f.next === 'ask_service') state.step = 'ask_service';
+      return f.reply;
+    }
+  }
+
+  if (['lunes','martes','miercoles','jueves','viernes','sabado','mañana','pasado','mayo','junio','julio'].some(w => t.includes(w))) {
+    state.date = text;
+    state.step = 'awaiting_name';
+    return `Consultando disponibilidad en el calendario... ✓ Ese horario está libre. ¿Me dices tu nombre completo para confirmar la cita?`;
+  }
+
+  return `Entendido. Para más información puedes llamarnos al +34 722 110 383. ¿Puedo ayudarte en algo más?`;
+}
+
+function addMsg(text, type, animate = false) {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'msg ' + type;
+  if (animate) { div.style.opacity = '0'; div.style.transform = 'translateY(6px)'; div.style.transition = 'all 0.2s ease'; }
+  div.innerHTML = text + `<div class="msg-time">${now()}</div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  if (animate) { requestAnimationFrame(() => { div.style.opacity = '1'; div.style.transform = 'translateY(0)'; }); }
+  return div;
+}
+
+function showTyping() {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'typing'; div.id = 'typing-ind';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function send() {
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  document.getElementById('suggestions').style.display = 'none';
+  addMsg(text, 'user', true);
+  showTyping();
+  const delay = 900 + Math.random() * 800;
+  setTimeout(() => {
+    const t = document.getElementById('typing-ind');
+    if (t) t.remove();
+    const reply = getReply(text);
+    if (reply) addMsg(reply, 'bot', true);
+  }, delay);
+}
+
+function useChip(el) {
+  document.getElementById('inp').value = el.textContent;
+  send();
+}
+
+function resetChat() {
+  state = { step: null, service: null, date: null, name: null };
+  const chat = document.getElementById('chat');
+  chat.innerHTML = '<div class="date-divider"><span>Hoy</span></div>';
+  document.getElementById('suggestions').style.display = 'flex';
+  setTimeout(() => addMsg('Hola! Soy MIM, asistente de la Clínica Dental Sonrisa Integral 👋 ¿En qué puedo ayudarte?', 'bot', true), 500);
+}
+
+setTimeout(() => addMsg('Hola! Soy MIM, asistente de la Clínica Dental Sonrisa Integral 👋 ¿En qué puedo ayudarte?', 'bot', true), 800);
+</script>
+</body>
+</html>
